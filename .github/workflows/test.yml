@@ -1,0 +1,22 @@
+name: Test
+
+# Installs the cask on a GitHub Mac to check that it works.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Floice with Homebrew
+        run: |
+          brew tap-new --no-git local/test
+          cp Casks/floice.rb "$(brew --repository)/Library/Taps/local/homebrew-test/Casks/floice.rb"
+          brew install --cask local/test/floice
+          test -d /Applications/Floice.app
+          codesign -dv /Applications/Floice.app 2>&1 | grep -i "identifier" || true
+          brew uninstall --cask local/test/floice
+          test ! -d /Applications/Floice.app
