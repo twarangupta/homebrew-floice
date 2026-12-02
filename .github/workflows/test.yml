@@ -13,10 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Floice with Homebrew
         run: |
-          brew tap-new --no-git local/test
-          cp Casks/floice.rb "$(brew --repository)/Library/Taps/local/homebrew-test/Casks/floice.rb"
-          brew install --cask local/test/floice
+          # Exactly what a user types (uses this repo as pushed).
+          brew install --cask twarangupta/floice/floice
           test -d /Applications/Floice.app
-          codesign -dv /Applications/Floice.app 2>&1 | grep -i "identifier" || true
-          brew uninstall --cask local/test/floice
+          codesign -dv /Applications/Floice.app 2>&1 | grep -iE "identifier|authority" || true
+          brew uninstall --cask floice
           test ! -d /Applications/Floice.app
